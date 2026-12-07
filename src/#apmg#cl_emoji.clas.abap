@@ -65,6 +65,7 @@ CLASS /apmg/cl_emoji DEFINITION
     CLASS-DATA emoji TYPE REF TO /apmg/cl_emoji.
 
     DATA emojis TYPE ty_emojis.
+    DATA emoji_first_chars TYPE string.
 
     METHODS init_list.
 
@@ -97,6 +98,13 @@ CLASS /apmg/cl_emoji IMPLEMENTATION.
 
     result = line.
 
+    DATA(has_names) = xsdbool( result CA ':' ).
+    DATA(has_hex) = xsdbool( result CS '&#x' ).
+
+    IF has_names = abap_false AND has_hex = abap_false AND result NA emoji_first_chars.
+      RETURN.
+    ENDIF.
+
     IF base_url IS INITIAL.
       DATA(base) = c_base_url.
     ELSE.
@@ -105,9 +113,6 @@ CLASS /apmg/cl_emoji IMPLEMENTATION.
     IF substring( val = base off = strlen( base ) - 1 len = 1 ) <> '/'.
       base = base && '/'.
     ENDIF.
-
-    DATA(has_names) = xsdbool( result CA ':' ).
-    DATA(has_hex) = xsdbool( result CS '&#x' ).
 
     LOOP AT emojis ASSIGNING FIELD-SYMBOL(<emoji>).
       DATA(html)  = |<img src="{ base }{ <emoji>-img }" class="emoji" alt="{ <emoji>-name }">|.
@@ -142,6 +147,13 @@ CLASS /apmg/cl_emoji IMPLEMENTATION.
   METHOD init_list.
 
     emojis = lcl_github_emoji=>get( ).
+
+    LOOP AT emojis ASSIGNING FIELD-SYMBOL(<emoji>) WHERE code IS NOT INITIAL.
+      DATA(first_char) = <emoji>-code(1).
+      IF emoji_first_chars NA first_char.
+        emoji_first_chars = emoji_first_chars && first_char.
+      ENDIF.
+    ENDLOOP.
 
   ENDMETHOD.
 

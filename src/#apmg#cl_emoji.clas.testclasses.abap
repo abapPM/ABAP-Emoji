@@ -18,6 +18,8 @@ CLASS ltcl_emoji_test DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT 
     METHODS setup.
     METHODS emoji_search FOR TESTING.
     METHODS emoji_format FOR TESTING.
+    METHODS emoji_format_plain FOR TESTING.
+    METHODS emoji_format_hex FOR TESTING.
     METHODS emoji_format_other_base FOR TESTING.
     METHODS emoji_css FOR TESTING.
     METHODS emoji_list FOR TESTING.
@@ -49,6 +51,18 @@ CLASS ltcl_emoji_test IMPLEMENTATION.
     cl_aunit_assert=>assert_equals(
       act = html
       exp = exp ).
+  ENDMETHOD.
+
+  METHOD emoji_format_plain.
+    cl_aunit_assert=>assert_equals(
+      act = cut->format( 'A plain sentence.' )
+      exp = 'A plain sentence.' ).
+  ENDMETHOD.
+
+  METHOD emoji_format_hex.
+    cl_aunit_assert=>assert_equals(
+      act = cut->format( '&#x2764;' )
+      exp = |<img src="{ c_url }/2764.png" class="emoji" alt="heart">| ).
   ENDMETHOD.
 
   METHOD emoji_format_other_base.
